@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { createFileRoute, useRouter } from '@tanstack/react-router'
 import { CornerUpLeft, Download, FileArchive, FileCode2, FileText, Flag } from 'lucide-react'
 import { api } from '../../lib/api'
 import { fileSize, fullDate } from '../../lib/format'
+import { sanitizeReply } from '../../lib/richtext'
 import { Avatar } from '../../components/Avatar'
 import { Composer } from '../../components/Composer'
 
@@ -11,6 +12,11 @@ export const Route = createFileRoute('/_app/inbox/$emailId')({
   staleTime: 0,
   component: EmailView,
 })
+
+function ReplyBody({ html }: { html: string }) {
+  const safe = useMemo(() => sanitizeReply(html), [html])
+  return <div className="mail-prose px-5 py-4" dangerouslySetInnerHTML={{ __html: safe }} />
+}
 
 function EmailView() {
   const email = Route.useLoaderData()
@@ -82,7 +88,7 @@ function EmailView() {
             <span className="font-medium">Deine Antwort</span>
             <time className="ml-auto text-xs text-muted">{fullDate(r.sentAt)}</time>
           </header>
-          {r.html && <div className="mail-prose px-5 py-4" dangerouslySetInnerHTML={{ __html: r.html }} />}
+          {r.html && <ReplyBody html={r.html} />}
           {r.attachments.length > 0 && (
             <ul className="flex flex-wrap gap-2 border-t border-line px-5 py-3">
               {r.attachments.map((a) => (

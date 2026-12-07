@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { createFileRoute, redirect, useNavigate } from '@tanstack/react-router'
 import { ArrowRight, Download, Inbox, Paperclip } from 'lucide-react'
 import { api } from '../lib/api'
+import { ImportButton } from '../components/ImportButton'
 
 export const Route = createFileRoute('/welcome')({
   beforeLoad: async () => {
@@ -91,6 +92,10 @@ function Welcome() {
           >
             Posteingang öffnen <ArrowRight className="size-4" />
           </button>
+          <ImportButton
+            replacesCurrent={false}
+            className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-lg border border-line px-4 py-2.5 text-sm font-medium hover:border-pine disabled:opacity-60"
+          />
 
           <p className="mt-6 text-xs leading-relaxed text-muted">
             Alles bleibt auf deinem Rechner, bis du die Datei selbst an uns schickst. Sie enthält deine Antworten, deine

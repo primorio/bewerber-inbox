@@ -3,6 +3,7 @@ import { Link, Outlet, createFileRoute, redirect, useRouter } from '@tanstack/re
 import { Check, Download, Inbox, Mail, Send, X } from 'lucide-react'
 import { api, type EmailSummary } from '../lib/api'
 import { clock } from '../lib/format'
+import { ImportButton } from '../components/ImportButton'
 
 export const Route = createFileRoute('/_app')({
   loader: async () => {
@@ -96,6 +97,15 @@ function AppLayout() {
                     <Check className="size-3.5 text-pine" /> Zuletzt heruntergeladen um {clock(lastExportAt)} Uhr
                   </p>
                 )}
+                <div className="mt-4 border-t border-line pt-4">
+                  <p className="text-sm leading-relaxed text-muted">
+                    Du hast schon eine heruntergeladene Datei? Damit machst du an diesem Stand weiter.
+                  </p>
+                  <ImportButton
+                    replacesCurrent
+                    className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-lg border border-line px-3 py-2 text-sm font-medium hover:border-pine disabled:opacity-60"
+                  />
+                </div>
               </div>
             )}
           </div>

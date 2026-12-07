@@ -23,6 +23,12 @@ Danach öffnest du <http://localhost:4747> im Browser.
 
 Oben rechts auf **Fortschritt herunterladen** klicken. Du bekommst eine einzelne Datei (`abgabe-….db`), die du an deinen Ansprechpartner bei uns schickst. Sie enthält deine Antworten, deine Anhänge und Zeitstempel deiner Aktivität im Posteingang.
 
+## Stand laden
+
+Eine heruntergeladene Datei lässt sich wieder öffnen, zum Beispiel auf einem anderen Rechner: auf der Startseite oder oben rechts unter **Fortschritt herunterladen** auf **Stand aus Datei laden** klicken. Der bisherige Stand wird dabei ersetzt und vorher als `data/inbox-backup-….db` gesichert.
+
+## Daten
+
 Alles liegt nur lokal auf deinem Rechner in `data/inbox.db`. Mit `npm run reset` fängst du von vorne an.
 
 ## Aufbau

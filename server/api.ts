@@ -1,11 +1,14 @@
 import type { IncomingMessage, ServerResponse } from 'node:http'
-import { readFileSync } from 'node:fs'
+import { randomUUID } from 'node:crypto'
+import { createWriteStream, readFileSync, rmSync } from 'node:fs'
+import { pipeline } from 'node:stream/promises'
 import { emails } from '../content/emails.ts'
 import type { EmailDefinition } from '../content/types.ts'
-import { DB_PATH, getDb, getMeta, logEvent, setMeta } from './db.ts'
+import { DB_PATH, getDb, getMeta, isValidExport, logEvent, replaceDb, setMeta } from './db.ts'
 
 const MAX_UPLOAD_BYTES = 150 * 1024 * 1024
 const MAX_JSON_BYTES = 80 * 1024 * 1024
+const DB_MIME = 'application/vnd.sqlite3'
 
 class HttpError extends Error {
   constructor(
@@ -276,11 +279,29 @@ async function route(req: IncomingMessage, res: ServerResponse) {
     const pad = (n: number) => String(n).padStart(2, '0')
     const stamp = `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}`
     res.statusCode = 200
-    res.setHeader('Content-Type', 'application/vnd.sqlite3')
+    res.setHeader('Content-Type', DB_MIME)
     res.setHeader('Content-Length', file.length)
     res.setHeader('Content-Disposition', `attachment; filename="abgabe-${slug(s.name)}-${stamp}.db"`)
     res.setHeader('Cache-Control', 'no-store')
     return res.end(file)
+  }
+
+  // POST /api/import
+  if (method === 'POST' && parts[0] === 'import') {
+    // Der eigene Content-Type erzwingt einen CORS-Preflight, fremde Webseiten können so nichts überschreiben.
+    if (req.headers['content-type'] !== DB_MIME) throw new HttpError(415, 'Ungültige Anfrage.')
+    // Direkt auf die Platte statt in den Speicher: ein Stand mit vielen Anhängen kann groß sein.
+    const upload = `${DB_PATH}.${randomUUID()}.import.db`
+    try {
+      await pipeline(req, createWriteStream(upload))
+      if (!isValidExport(upload)) {
+        throw new HttpError(400, 'Das ist keine gültige Datei aus „Fortschritt herunterladen“.')
+      }
+      replaceDb(upload)
+    } finally {
+      for (const suffix of ['', '-journal', '-wal', '-shm']) rmSync(upload + suffix, { force: true })
+    }
+    return json(res, listState())
   }
 
   // /api/attachments/:id

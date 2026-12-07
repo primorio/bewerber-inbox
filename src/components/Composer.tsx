@@ -1,7 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { EditorContent, useEditor, useEditorState } from '@tiptap/react'
-import StarterKit from '@tiptap/starter-kit'
-import Image from '@tiptap/extension-image'
 import Placeholder from '@tiptap/extension-placeholder'
 import {
   Bold,
@@ -22,6 +20,7 @@ import {
 } from 'lucide-react'
 import { api, type Sender, type UploadedFile } from '../lib/api'
 import { clock, fileSize } from '../lib/format'
+import { replyExtensions } from '../lib/richtext'
 
 const MAX_INLINE_WIDTH = 1600
 
@@ -90,8 +89,7 @@ export function Composer({ emailId, to, initialHtml, initialAttachments, initial
 
   const editor = useEditor({
     extensions: [
-      StarterKit.configure({ link: { openOnClick: false, autolink: true } }),
-      Image.configure({ allowBase64: true }),
+      ...replyExtensions,
       Placeholder.configure({ placeholder: 'Schreib deine Antwort …' }),
     ],
     content: initialHtml,

@@ -89,6 +89,12 @@ const jsonInit = (method: string, body: unknown): RequestInit => ({
 export const api = {
   state: () => request<InboxState>('/api/state'),
   startSession: (name: string, email: string) => request<InboxState>('/api/session', jsonInit('POST', { name, email })),
+  importDb: (file: File) =>
+    request<InboxState>('/api/import', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/vnd.sqlite3' },
+      body: file,
+    }),
   sent: () => request<SentItem[]>('/api/sent'),
   email: (id: string) => request<EmailDetail>(`/api/emails/${encodeURIComponent(id)}`),
   markOpened: (id: string) => request<{ ok: true }>(`/api/emails/${encodeURIComponent(id)}/open`, { method: 'POST' }),
